@@ -59,3 +59,42 @@ jobs:
           name: DeskRemote
           path: DeskRemote.ipa
           if-no-files-found: error
+
+      - name: Inspect the app
+        run: |
+          app=Payload/Moonlight.app
+          for key in CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString MinimumOSVersion NSFaceIDUsageDescription; do
+            echo "$key: $(/usr/libexec/PlistBuddy -c "Print :$key" $app/Info.plist)"
+          done
+          file $app/Moonlight
+          for class in DRGameOverlay DRAppLock DRDesktopScroll; do
+            otool -ov $app/Moonlight | grep -q "$class" && echo "has $class" || { echo "missing $class"; exit 1; }
+          done
+          shasum -a 256 DeskRemote.ipa
+
+      - name: Launch it in a simulator
+        timeout-minutes: 25
+        working-directory: source
+        run: |
+          set -o pipefail
+          xcodebuild -project Moonlight.xcodeproj -scheme Moonlight -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath "$PWD/sim" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO build \
+            | tee ../sim.log | grep -E "error:|BUILD " || { tail -60 ../sim.log; exit 1; }
+          id=$(xcrun simctl list devices available | grep -E "^ +iPhone" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" > /dev/null
+          xcrun simctl install "$id" sim/Build/Products/Debug-iphonesimulator/Moonlight.app
+          pid=$(xcrun simctl launch "$id" com.deskremote.stream | awk '{print $2}')
+          for i in 1 2 3 4 5 6; do
+            sleep 5
+            kill -0 "$pid" || { echo "The app crashed"; cat ~/Library/Logs/DiagnosticReports/Moonlight* | head -120; exit 1; }
+          done
+          xcrun simctl io "$id" screenshot ../screen.png
+          echo "Still running after 30 seconds"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: simulator-screenshot
+          path: screen.png
+          if-no-files-found: ignore
