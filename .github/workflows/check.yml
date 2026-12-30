@@ -1,0 +1,21 @@
+name: Check changes apply
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [deskremote.patch, .github/workflows/check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          commit=$(grep -oE 'UPSTREAM_COMMIT: [0-9a-f]{40}' .github/workflows/build.yml | cut -d' ' -f2)
+          git clone --quiet --filter=blob:none https://github.com/moonlight-stream/moonlight-ios.git source
+          cd source && git checkout --quiet "$commit" && git apply --whitespace=nowarn --check ../deskremote.patch
