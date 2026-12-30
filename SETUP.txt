@@ -1,0 +1,53 @@
+DESKREMOTE FOR IPHONE
+
+This replaces the earlier web version. The iPhone app talks to Sunshine, a free
+program on your PC.
+
+STATUS: the app source has not been compiled yet. That needs a Mac, which
+GitHub provides for free. Expect the first build to need a fix or two.
+
+1. BUILD THE APP
+   - Make a free account at github.com, then a new PUBLIC repository named
+     deskremote, with nothing in it.
+   - Either connect GitHub to Claude and ask Claude to do the rest, or open
+     "uploading an existing file" and drag in everything inside the "app"
+     folder, including the ".github" folder. Commit to "main".
+   - Open Actions > Build DeskRemote. When it is green, download DeskRemote at
+     the bottom of the page and extract DeskRemote.ipa.
+   - If it is red, send Claude the error.
+
+2. SET UP THE PC
+   - Install the newest release NOT marked "Pre-release", the
+     Sunshine-Windows-AMD64-installer.msi file, only from
+     github.com/LizardByte/Sunshine/releases. Restart the PC.
+     Avoid versions older than 2026.914.
+   - Open https://localhost:47990 on the PC. The certificate warning is
+     expected at this address. Create a long, unique password.
+   - Configuration > Network: Origin Web UI Allowed = Localhost only,
+     UPnP = off, LAN and WAN encryption = required. Save and apply.
+   - Run "PC setup\Add my games.bat". For games outside Steam and Epic, copy
+     their shortcuts into "PC setup\My other games" and run it again.
+
+3. INSTALL ON THE IPHONE
+   - Install Sideloadly from sideloadly.io, only from there. Connect the
+     iPhone by cable, drop in DeskRemote.ipa and sign in with an Apple ID.
+     Use a spare Apple ID if you can.
+   - On the iPhone: Settings > General > VPN & Device Management > trust your
+     Apple ID. Then Settings > Privacy & Security > Developer Mode > on.
+   - With a free Apple ID the app stops after 7 days unless it is refreshed.
+     Sideloadly can do that by itself while the PC is on.
+
+4. CONNECT
+   - At home on Wi-Fi, open DeskRemote, tap your PC, and type the PIN on
+     Sunshine's PIN page. Open the PC once so its game list loads.
+   - Away: turn on Tailscale on both and add the PC by its 100.x.x.x address.
+     Never forward ports on your router.
+
+CONTROLS
+   Tap = click, double-tap = open, hold = right-click, drag = drag
+   Two fingers = scroll, pinch = zoom. When zoomed, two fingers move around.
+   Keyboard button at the top = typing.
+   Menu button at the top = touch controls, gyro aiming, PC sound, Show
+   desktop, Switch window, Disconnect.
+   Bluetooth controllers: pair in iPhone Settings. Windows also needs a
+   controller driver: Sunshine's Troubleshooting page has the options.

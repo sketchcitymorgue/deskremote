@@ -1,0 +1,54 @@
+name: Build DeskRemote
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  # Moonlight for iOS, GPLv3. Pinned, so an outside change can't slip into the app.
+  UPSTREAM: https://github.com/moonlight-stream/moonlight-ios.git
+  UPSTREAM_COMMIT: adb8372cd374f923b32e4070fb4476aedcc2618a
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the source and add DeskRemote
+        run: |
+          git clone --filter=blob:none "$UPSTREAM" source
+          cd source
+          git checkout --quiet "$UPSTREAM_COMMIT"
+          git submodule update --init --recursive
+          git apply --whitespace=nowarn ../deskremote.patch
+          python3 setup-deps.py
+
+      - name: Download the iOS platform
+        run: xcodebuild -downloadPlatform iOS
+
+      - name: Build
+        working-directory: source
+        run: |
+          set -o pipefail
+          xcodebuild -project Moonlight.xcodeproj -scheme Moonlight -configuration Release \
+            -sdk iphoneos -derivedDataPath "$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            | tee ../build.log | grep -E "error:|warning: unre|BUILD " || { tail -60 ../build.log; exit 1; }
+
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R source/build/Build/Products/Release-iphoneos/Moonlight.app Payload/
+          zip -qry DeskRemote.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DeskRemote
+          path: DeskRemote.ipa
+          if-no-files-found: error
