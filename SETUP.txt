@@ -3,18 +3,13 @@ DESKREMOTE FOR IPHONE
 This replaces the earlier web version. The iPhone app talks to Sunshine, a free
 program on your PC.
 
-STATUS: the app source has not been compiled yet. That needs a Mac, which
-GitHub provides for free. Expect the first build to need a fix or two.
+STATUS: builds on GitHub and opens in an iPhone simulator. Streaming has not
+been tested on a real iPhone and PC yet.
 
-1. BUILD THE APP
-   - Make a free account at github.com, then a new PUBLIC repository named
-     deskremote, with nothing in it.
-   - Either connect GitHub to Claude and ask Claude to do the rest, or open
-     "uploading an existing file" and drag in everything inside the "app"
-     folder, including the ".github" folder. Commit to "main".
-   - Open Actions > Build DeskRemote. When it is green, download DeskRemote at
-     the bottom of the page and extract DeskRemote.ipa.
-   - If it is red, send Claude the error.
+1. GET THE APP
+   - On the PC, signed in to GitHub, open the Actions tab and the newest green
+     "Build DeskRemote".
+   - Download DeskRemote at the bottom of the page and extract DeskRemote.ipa.
 
 2. SET UP THE PC
    - Install the newest release NOT marked "Pre-release", the
