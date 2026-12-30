@@ -15,7 +15,7 @@ env:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -28,9 +28,6 @@ jobs:
           git submodule update --init --recursive
           git apply --whitespace=nowarn ../deskremote.patch
           python3 setup-deps.py
-
-      - name: Download the iOS platform
-        run: xcodebuild -downloadPlatform iOS
 
       - name: Build
         working-directory: source
